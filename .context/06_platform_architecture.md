@@ -9,9 +9,254 @@
 
 ---
 
-## 1. High-Level Architecture Overview
+## 1. Technology Stack Overview
 
-### 1.1 System Architecture Diagram
+This section provides a high-level overview of the technologies and tools used to build and operate the ConsentRail platform.
+
+### 1.1 Frontend Technologies
+
+**DP Portal & DF Portal:**
+- **Framework:** React (Single Page Application - SPA)
+- **Language:** TypeScript
+- **State Management:** React Context API / Redux (as needed)
+- **UI Components:** Modern component library (Material-UI, Ant Design, or similar)
+- **Build Tool:** Webpack / Vite
+- **Package Manager:** npm / yarn
+
+**Key Features:**
+- Responsive design (mobile-first approach)
+- Progressive Web App (PWA) capabilities
+- Offline support (IndexedDB for caching)
+- Real-time updates (WebSocket / Server-Sent Events)
+
+### 1.2 Backend Technologies
+
+**Core Services:**
+- **Framework:** NestJS (Node.js framework)
+- **Language:** TypeScript
+- **Runtime:** Node.js (LTS version)
+- **API Style:** RESTful APIs
+- **API Documentation:** OpenAPI/Swagger
+
+**Service Architecture:**
+- Microservices architecture
+- Event-driven communication
+- Service-to-service communication via HTTP/gRPC
+
+**Key Services:**
+- Consent Engine (NestJS)
+- Routing & Token Service (NestJS)
+- Artefact Service (NestJS)
+- Notification Service (NestJS)
+- Analytics Service (NestJS)
+- Export Service (NestJS)
+
+### 1.3 Database & Data Storage
+
+**Primary Database:**
+- **Technology:** PostgreSQL (latest stable version)
+- **Deployment:** AWS RDS (Relational Database Service)
+- **Architecture:** Primary-Replica setup for high availability
+- **Features Used:**
+  - Row-Level Security (RLS) for multi-tenancy
+  - JSON/JSONB for flexible schema
+  - Full-text search capabilities
+  - Event sourcing support
+
+**Data Storage Patterns:**
+- **Event Store:** PostgreSQL tables with append-only event streams
+- **Read Models:** PostgreSQL materialized views and tables
+- **Audit Store:** PostgreSQL tables + AWS S3 for long-term archival
+
+**Object Storage:**
+- **Technology:** AWS S3 (Simple Storage Service)
+- **Use Cases:**
+  - Export file storage (consent history, audit logs)
+  - Long-term audit log archival
+  - Artefact backups
+
+### 1.4 API Gateway & Networking
+
+**API Gateway:**
+- **Technology:** Kong / Nginx (configurable)
+- **Features:**
+  - Request routing and load balancing
+  - Rate limiting and throttling
+  - TLS termination
+  - CORS handling
+  - API versioning
+
+**Load Balancer:**
+- **Technology:** AWS Application Load Balancer (ALB)
+- **Features:**
+  - SSL/TLS termination
+  - Health checks
+  - Path-based routing
+
+### 1.5 Authentication & Authorization
+
+**Authentication:**
+- **Protocol:** OIDC (OpenID Connect) / OAuth 2.0
+- **Token Format:** JWT (JSON Web Tokens)
+- **Implementation:** Custom Auth Service (NestJS)
+- **Features:**
+  - Multi-factor authentication (2FA)
+  - OTP (One-Time Password) for DP authentication
+  - API key authentication for DF systems
+  - Session management
+
+**Key Management:**
+- **Technology:** AWS KMS (Key Management Service)
+- **Use Cases:**
+  - JWT signing key management
+  - Consent artefact signing
+  - API key encryption
+  - Database encryption keys
+
+### 1.6 Event Sourcing & CQRS
+
+**Event Sourcing:**
+- **Storage:** PostgreSQL (event tables)
+- **Pattern:** Append-only event streams
+- **Event Versioning:** Schema versioning for backward compatibility
+- **Event Replay:** Support for event replay and state reconstruction
+
+**CQRS (Command Query Responsibility Segregation):**
+- **Write Model:** Event Store (PostgreSQL)
+- **Read Models:** Denormalized PostgreSQL views and tables
+- **Projections:** Event handlers update read models asynchronously
+
+### 1.7 Notification Services
+
+**Email:**
+- **Provider:** AWS SES (Simple Email Service)
+- **Features:** Transactional emails, templates, delivery tracking
+
+**SMS:**
+- **Provider:** Twilio / AWS SNS (Simple Notification Service)
+- **Features:** OTP delivery, consent notifications
+
+**Push Notifications:**
+- **Technology:** Web Push API / Firebase Cloud Messaging (future)
+
+### 1.8 Monitoring & Observability
+
+**Logging:**
+- **Technology:** AWS CloudWatch Logs
+- **Features:** Centralized logging, log aggregation, log retention
+
+**Metrics:**
+- **Technology:** AWS CloudWatch Metrics / Prometheus
+- **Features:** Application metrics, infrastructure metrics, custom business metrics
+
+**Tracing:**
+- **Technology:** AWS X-Ray / OpenTelemetry (optional)
+- **Features:** Distributed tracing, performance monitoring
+
+**Alerting:**
+- **Technology:** AWS CloudWatch Alarms / PagerDuty
+- **Features:** Real-time alerts, incident management
+
+### 1.9 Infrastructure & Deployment
+
+**Cloud Provider:**
+- **Provider:** AWS (Amazon Web Services)
+- **Region:** ap-south-1 (Mumbai, India) - for data residency compliance
+- **Services Used:**
+  - AWS EKS (Elastic Kubernetes Service)
+  - AWS RDS (PostgreSQL)
+  - AWS S3 (Object Storage)
+  - AWS KMS (Key Management)
+  - AWS SES (Email)
+  - AWS SNS (SMS)
+  - AWS CloudWatch (Monitoring)
+  - AWS Secrets Manager (Secrets)
+
+**Container Orchestration:**
+- **Technology:** Kubernetes (via AWS EKS)
+- **Features:**
+  - Container orchestration
+  - Auto-scaling
+  - Rolling deployments
+  - Health checks
+  - Service discovery
+
+**Containerization:**
+- **Technology:** Docker
+- **Container Registry:** AWS ECR (Elastic Container Registry)
+
+**Infrastructure as Code:**
+- **Technology:** Terraform / AWS CDK
+- **Version Control:** Git
+
+**CI/CD:**
+- **Technology:** GitHub Actions / GitLab CI / Jenkins
+- **Features:**
+  - Automated testing
+  - Container builds
+  - Deployment pipelines
+  - Environment promotion
+
+### 1.10 Security Technologies
+
+**Encryption:**
+- **At Rest:** AWS KMS-backed encryption (database, S3)
+- **In Transit:** TLS 1.2+ (HTTPS)
+- **Key Management:** AWS KMS
+
+**Secrets Management:**
+- **Technology:** AWS Secrets Manager
+- **Features:** Automatic rotation, encrypted storage, access control
+
+**Network Security:**
+- **VPC:** AWS Virtual Private Cloud
+- **Security Groups:** Network-level access control
+- **WAF:** AWS WAF (Web Application Firewall) - optional
+
+**Compliance:**
+- **Standards:** DPDPA (Digital Personal Data Protection Act) compliance
+- **Audit Logging:** Comprehensive audit trails
+- **Data Residency:** AWS India region for data storage
+
+### 1.11 Development & Testing Tools
+
+**Version Control:**
+- **Technology:** Git
+- **Hosting:** GitHub / GitLab
+
+**Package Management:**
+- **Frontend:** npm / yarn
+- **Backend:** npm / yarn
+
+**Testing:**
+- **Unit Testing:** Jest (Node.js/TypeScript)
+- **Integration Testing:** Jest / Supertest
+- **E2E Testing:** Cypress / Playwright (optional)
+- **API Testing:** Postman / REST Client
+
+**Code Quality:**
+- **Linting:** ESLint
+- **Formatting:** Prettier
+- **Type Checking:** TypeScript compiler
+
+### 1.12 Third-Party Integrations
+
+**External Services:**
+- **SMS Provider:** Twilio / AWS SNS
+- **Email Provider:** AWS SES
+- **OAuth Providers:** Google, Apple (for DP authentication)
+- **Payment Gateway:** (Future - for DF subscriptions)
+
+**APIs:**
+- **REST APIs:** Standard RESTful design
+- **Webhooks:** HTTP callbacks for DF systems
+- **GraphQL:** (Optional - for future advanced queries)
+
+---
+
+## 2. High-Level Architecture Overview
+
+### 2.1 System Architecture Diagram
 
 ```mermaid
 graph TB
@@ -104,9 +349,9 @@ graph TB
 
 ---
 
-## 2. Component Descriptions
+## 3. Component Descriptions
 
-### 2.1 DP Portal (Frontend)
+### 3.1 DP Portal (Frontend)
 
 **Responsibilities:**
 - Render user interface for Data Principals
@@ -132,7 +377,7 @@ graph TB
 - Session timeout (30 minutes inactivity)
 - Rate limiting on API calls
 
-### 2.2 DF Portal (Frontend)
+### 3.2 DF Portal (Frontend)
 
 **Responsibilities:**
 - Render user interface for Data Fiduciaries
@@ -155,7 +400,7 @@ graph TB
 - API key masking in UI (never display full keys)
 - Audit logging of admin actions
 
-### 2.3 API Gateway
+### 3.3 API Gateway
 
 **Responsibilities:**
 - Route requests to appropriate backend services
@@ -181,7 +426,7 @@ graph TB
 - DDoS protection
 - Request logging (sanitized, no sensitive data)
 
-### 2.4 Auth Service
+### 3.4 Auth Service
 
 **Responsibilities:**
 - Authenticate DPs (OTP, OAuth)
@@ -206,7 +451,7 @@ graph TB
 - Account lockout after failed attempts
 - Session management (revocation, concurrent session limits)
 
-### 2.5 Consent Engine
+### 3.5 Consent Engine
 
 **Responsibilities:**
 - Manage consent lifecycle (request, grant, deny, revoke, expire)
@@ -231,7 +476,7 @@ graph TB
 - Zero-knowledge enforcement (never store raw personal data)
 - Event immutability (append-only events)
 
-### 2.6 Routing & Token Service
+### 3.6 Routing & Token Service
 
 **Responsibilities:**
 - Issue consent tokens (time-bound, scoped)
@@ -254,7 +499,7 @@ graph TB
 - Token revocation support
 - Rate limiting on token validation
 
-### 2.7 Artefact Service
+### 3.7 Artefact Service
 
 **Responsibilities:**
 - Generate consent artefacts (cryptographically signed JSON)
@@ -276,7 +521,7 @@ graph TB
 - Hash verification (SHA-256)
 - Artefact immutability (once signed, cannot be modified)
 
-### 2.8 Event Store
+### 3.8 Event Store
 
 **Responsibilities:**
 - Store append-only consent lifecycle events
@@ -299,7 +544,7 @@ graph TB
 - Encryption at rest (database-level encryption)
 - Access control (tenant isolation, role-based access)
 
-### 2.9 Read Models
+### 3.9 Read Models
 
 **Responsibilities:**
 - Maintain denormalized views of consent state (for fast queries)
@@ -320,7 +565,7 @@ graph TB
 - Query performance (indexes, materialized views)
 - Cache invalidation (on event updates)
 
-### 2.10 Audit & Compliance Store
+### 3.10 Audit & Compliance Store
 
 **Responsibilities:**
 - Store comprehensive audit logs (consent lifecycle, data-sharing, security events)
@@ -343,7 +588,7 @@ graph TB
 - Log retention policies (1 year minimum, configurable)
 - Secure log archival (encrypted S3 storage)
 
-### 2.11 Notification Service
+### 3.11 Notification Service
 
 **Responsibilities:**
 - Send email notifications (consent requests, events, confirmations)
@@ -366,7 +611,7 @@ graph TB
 - Delivery status tracking
 - Privacy: Don't include sensitive data in notifications
 
-### 2.12 Analytics Service
+### 3.12 Analytics Service
 
 **Responsibilities:**
 - Aggregate consent statistics (grant rates, revocation rates, trends)
@@ -388,7 +633,7 @@ graph TB
 - Query performance (materialized views, caching)
 - Access control (role-based, read-only for most users)
 
-### 2.13 Export Service
+### 3.13 Export Service
 
 **Responsibilities:**
 - Generate consent history exports (JSON/CSV) for DPs
@@ -413,9 +658,9 @@ graph TB
 
 ---
 
-## 3. Event-Sourced Consent Core
+## 4. Event-Sourced Consent Core
 
-### 3.1 Event Types
+### 4.1 Event Types
 
 **Consent Lifecycle Events:**
 
@@ -445,7 +690,7 @@ graph TB
 | `KeyRotated` | Cryptographic key rotated | `{key_id, key_type, rotation_timestamp, actor}` |
 | `WebhookDelivered` | Webhook delivery status | `{webhook_id, consent_id, event_type, delivery_status, timestamp, retry_count}` |
 
-### 3.2 Aggregate Boundaries
+### 4.2 Aggregate Boundaries
 
 **Consent Aggregate:**
 - **Aggregate Root:** Consent (identified by `consent_id`)
@@ -471,7 +716,7 @@ graph TB
 - **State:** DP profile, notification preferences, active sessions
 - **Boundary:** One aggregate per DP account
 
-### 3.3 Projections/Read Models
+### 4.3 Projections/Read Models
 
 **Consent Read Model:**
 - **Purpose:** Fast queries for consent lists, details, status checks
@@ -511,7 +756,7 @@ graph TB
 - **Update:** Event handlers aggregate on consent lifecycle events (daily/hourly aggregation)
 - **Query Patterns:** Time-series queries, trend analysis, comparison
 
-### 3.4 Event/Artefact Versioning Strategy
+### 4.4 Event/Artefact Versioning Strategy
 
 **Event Versioning:**
 - **Event Schema Version:** Each event type has a schema version (e.g., `ConsentRequested_v1`)
@@ -534,9 +779,9 @@ graph TB
 
 ---
 
-## 4. Multi-Tenancy & Isolation
+## 5. Multi-Tenancy & Isolation
 
-### 4.1 Schema-per-Tenant vs Shared Schema
+### 5.1 Schema-per-Tenant vs Shared Schema
 
 **Schema-per-Tenant (Large DFs):**
 - **Criteria:** DFs with >100K Monthly Active Users (MAUs) or >1M active consents
@@ -567,7 +812,7 @@ graph TB
   - Requires careful RLS implementation
   - Potential performance impact (cross-tenant queries need filtering)
 
-### 4.2 Tenant ID Enforcement
+### 5.2 Tenant ID Enforcement
 
 **Application Layer:**
 - **Tenant Context:** Every request includes `df_id` (from API key or session)
@@ -596,9 +841,9 @@ graph TB
 
 ---
 
-## 5. Key Data Flows
+## 6. Key Data Flows
 
-### 5.1 Consent Creation Flow
+### 6.1 Consent Creation Flow
 
 ```mermaid
 sequenceDiagram
@@ -630,7 +875,7 @@ sequenceDiagram
     end
 ```
 
-### 5.2 Consent Withdrawal Flow
+### 6.2 Consent Withdrawal Flow
 
 ```mermaid
 sequenceDiagram
@@ -678,7 +923,7 @@ sequenceDiagram
     end
 ```
 
-### 5.3 Data-Sharing Flow (Pointer-Based Routing)
+### 6.3 Data-Sharing Flow (Pointer-Based Routing)
 
 ```mermaid
 sequenceDiagram
@@ -720,7 +965,7 @@ sequenceDiagram
     end
 ```
 
-### 5.4 DF Onboarding
+### 6.4 DF Onboarding
 
 ```mermaid
 sequenceDiagram
@@ -755,7 +1000,7 @@ sequenceDiagram
     ONBOARD->>NOTIF: Send activation email<br/>{df_id, admin_email, api_key_id}
 ```
 
-### 5.5 Breach Notification
+### 6.5 Breach Notification
 
 ```mermaid
 sequenceDiagram
@@ -788,9 +1033,9 @@ sequenceDiagram
 
 ---
 
-## 6. Deployment & Environments
+## 7. Deployment & Environments
 
-### 6.1 Environment Overview
+### 7.1 Environment Overview
 
 | Environment | Purpose | Data | Access |
 |-------------|---------|------|--------|
@@ -799,7 +1044,7 @@ sequenceDiagram
 | **User Acceptance Testing (UAT)** | Pre-production validation, DF testing | Synthetic/test data, sandbox | QA team, select DFs |
 | **Production (Prod)** | Live platform, real DPs and DFs | Real production data | All users, DPs, DFs |
 
-### 6.2 High-Level Infrastructure Topology
+### 7.2 High-Level Infrastructure Topology
 
 ```mermaid
 graph TB
@@ -869,7 +1114,7 @@ graph TB
     style KMS_SVC fill:#e8f5e9
 ```
 
-### 6.3 Secrets & Configuration Management
+### 7.3 Secrets & Configuration Management
 
 **Secrets Management:**
 - **AWS Secrets Manager:** Store sensitive secrets (API keys, database passwords, OAuth client secrets)
